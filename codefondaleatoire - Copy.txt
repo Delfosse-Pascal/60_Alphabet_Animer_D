@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Page avec Fond Aléatoire</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background-size: cover;
+            background-position: center;
+            transition: background-image 1s ease-in-out;
+        }
+    </style>
+</head>
+<body>
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            const images = [
+                'url("path/to/image1.jpg")',
+                'url("path/to/image2.jpg")',
+                'url("path/to/image3.jpg")',
+                // Ajoutez plus d'URL d'images ici
+            ];
+            function changeBackground() {
+                const randomIndex = Math.floor(Math.random() * images.length);
+                document.body.style.backgroundImage = images[randomIndex];
+            }
+            changeBackground(); // Changer l'image de fond au chargement
+            setInterval(changeBackground, 15000); // Changer l'image de fond toutes les 15 secondes
+        });
+    </script>
+    <h1>Bienvenue sur ma page avec un fond aléatoire</h1>
+    <p>Chaque 15 secondes, une nouvelle image de fond apparaît.</p>
+</body>
+</html>
+
+
+
+
+meme code mais avec un changement toutes les 15 secondes
+D'accord, voici une version du code qui change l'image de fond toutes les 15 secondes :
+
+html
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Page avec Fond Aléatoire</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background-size: cover;
+            background-position: center;
+            transition: background-image 1s ease-in-out;
+        }
+    </style>
+</head>
+<body>
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            const images = [
+                'url("path/to/image1.jpg")',
+                'url("path/to/image2.jpg")',
+                'url("path/to/image3.jpg")',
+                // Ajoutez plus d'URL d'images ici
+            ];
+            function changeBackground() {
+                const randomIndex = Math.floor(Math.random() * images.length);
+                document.body.style.backgroundImage = images[randomIndex];
+            }
+            changeBackground(); // Changer l'image de fond au chargement
+            setInterval(changeBackground, 15000); // Changer l'image de fond toutes les 15 secondes
+        });
+    </script>
+    <h1>Bienvenue sur ma page avec un fond aléatoire</h1>
+    <p>Chaque 15 secondes, une nouvelle image de fond apparaît.</p>
+</body>
+</html>
+
+
+Dans ce code :
+
+La fonction changeBackground sélectionne un index aléatoire pour choisir une nouvelle image de fond et
+ l'applique au corps de la page.
+
+setInterval est utilisé pour appeler la fonction changeBackground toutes les 15 secondes (15000 millisecondes).
+
+N'oubliez pas de remplacer les chemins "path/to/image1.jpg", "path/to/image2.jpg", etc., 
+par les chemins réels de vos images. Ce script rendra votre page web dynamique 
+avec un fond changeant à intervalles réguliers.
