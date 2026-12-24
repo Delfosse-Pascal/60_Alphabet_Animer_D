@@ -11,7 +11,7 @@ Ce dépôt ne contient que les fichiers texte du site : HTML, CSS, JavaScript, J
 
 | Dossier local | Contenu |
 |---|---|
-| `image/01` à `60` | 1 663 GIF : 1 637 montrés, et 26 versions plus petites des mêmes images, gardées sans être montrées. Le tiroir `26` est vide |
+| `image/01` à `59` | 1 663 GIF : 1 637 montrés, et 26 versions plus petites des mêmes images, gardées sans être montrées |
 | `musique/` | 13 fichiers mp3, 2 h 06 min |
 | `_site/paquets/` | les vues de chaque GIF, pour le vectorscope (refait par `paquets.py`) |
 | `_site/fixes/` | 131 images fixes, pour les GIF dont la première vue est vide ou incomplète (refait par `generer.py`) |
