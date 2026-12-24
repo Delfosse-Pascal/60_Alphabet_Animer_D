@@ -1,0 +1,12 @@
+/* Phosphorama — le vectorscope : un écran rond toujours nuit, un pupitre qui suit le thème */
+.vs { display: grid; grid-template-columns: minmax(0, 620px) minmax(17rem, 1fr); gap: 2.4rem; align-items: center; color: var(--texte); }
+.vs-ecran { position: relative; aspect-ratio: 1; border-radius: 50%; overflow: clip; border: 10px solid #0b2a14; box-shadow: 0 0 0 2px #4c9c63;
+  background: linear-gradient(#0f9d3f, #0f9d3f) 50% / 1px 100% no-repeat, linear-gradient(#0f9d3f, #0f9d3f) 50% / 100% 1px no-repeat, repeating-radial-gradient(circle, transparent 0 calc(12.5% - 1px), #0b2a14 calc(12.5% - 1px) 12.5%), #020a04; }
+.vs-ecran canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.vs-pupitre { display: grid; gap: 1.1rem; min-width: 0; } .vs-info { margin: 0; min-height: 4.4em; font: 600 1rem/1.45 var(--ui); color: var(--texte); }
+.vs-regle { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .2rem 1rem; font: 600 .95rem var(--ui); color: var(--texte); } .vs-regle input { grid-column: 1 / -1; grid-row: 2; width: 100%; accent-color: var(--accent1); } .vs-regle output { font: 600 .92rem var(--mono); color: var(--texte); }
+.vs-choix { display: flex; flex-wrap: wrap; align-items: center; gap: .8rem 1.2rem; margin-bottom: 1.8rem; padding: 1rem 1.2rem; }
+#vectorscope { margin-bottom: 3rem; } @media (scripting: enabled) { #vectorscope:empty { min-height: 720px; } }
+.vi-vecteur .vs { grid-template-columns: minmax(0, 420px) minmax(0, 1fr); }
+@media (max-width: 860px) { .vs, .vi-vecteur .vs { grid-template-columns: minmax(0, 1fr); gap: 1.4rem; } .vs-ecran { width: min(100%, 520px); justify-self: center; } .vs-choix .champ { flex: 1 1 100%; } }
+@media (forced-colors: active) { .vs-ecran { border: 2px solid CanvasText; } }

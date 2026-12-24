@@ -1,0 +1,21 @@
+/* Phosphorama — la bande : papier vert pâle, trous nuit ; les couleurs du papier sont fixes, donc son contraste aussi */
+#bande { margin-bottom: 3rem; } @media (scripting: enabled) { #bande:empty { min-height: 640px; } }
+.bd-saisie { display: flex; flex-wrap: wrap; align-items: center; gap: .8rem 1.2rem; padding: 1.1rem 1.2rem; }
+.bd-champ { flex: 1 1 24rem; display: grid; gap: .3rem; font: 600 .95rem var(--ui); color: var(--texte); }
+html body .bd-champ input { width: 100%; margin: 0 !important; padding: .6rem .9rem; font: 700 1.3rem var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--texte) !important; background: var(--fond-carte) !important; border: 2px solid var(--accent1); border-radius: 9px; }
+.bd-machine { position: relative; margin: 1.6rem calc(50% - 50vw) .8rem; background: #07170c; border-block: 3px solid #4c9c63; }
+.bd-piste { position: relative; overflow-x: auto; padding: 22px 0 26px; scrollbar-color: #4c9c63 #07170c; }
+.bd-ruban { display: flex; width: max-content; min-width: 100%; justify-content: safe center; padding-inline: 24px; }
+.bd-col { flex: none; width: 58px; padding: 0 0 12px; background: #e8fbee; color: #020a04; } .bd-col:first-child { border-radius: 4px 0 0 4px; } .bd-col:last-child { border-radius: 0 4px 4px 0; }
+html body .bd-lettre { display: grid; place-items: center; width: 100%; height: 74px; padding: 8px 5px; color: #020a04; background: var(--toile, #e8fbee); text-decoration: none; } .bd-lettre :is(img, .fige) { width: 100%; height: 100%; min-height: 0; object-fit: contain; }
+html body .bd-muet { font: 700 .82rem/1.2 var(--mono); color: #020a04; background: #e8fbee; }
+.bd-trous { display: grid; justify-items: center; gap: 5px; padding-top: 10px; border-top: 1.5px dashed #0b2a14; }
+html body .bd-trou { position: relative; width: 26px; height: 26px; border-radius: 50%; background: #e8fbee; box-shadow: inset 0 0 0 2px #3f8a54; } html body .bd-trou[aria-pressed="true"] { background: #020a04; box-shadow: inset 0 0 0 2px #020a04; }
+html body .bd-trou:hover { box-shadow: inset 0 0 0 4px #0b6b2b; } html body .bd-trou:focus-visible { outline: 3px solid #0b6b2b !important; outline-offset: 2px; box-shadow: 0 0 0 6px #e8fbee !important; }
+.bd-entrain { width: 8px; height: 8px; border-radius: 50%; background: #020a04; }
+.bd-col.lue { background: #39ff6a; } .bd-col.lue .bd-trou[aria-pressed="true"] { box-shadow: 0 0 0 3px #020a04; }
+.bd-tete { display: none; } .bd-lu { margin: 0 0 1rem; min-height: 1.6em; font: 600 1.05rem/1.5 var(--mono); color: var(--texte); overflow-wrap: anywhere; }
+.bd-actions { align-items: center; } .bd-ouvrir:focus-within { outline: 3px solid var(--accent1); outline-offset: 3px; } .bd-vol { display: inline-flex; align-items: center; gap: .5rem; font: 600 .95rem var(--ui); color: var(--texte); } .bd-vol input { accent-color: var(--accent1); }
+.bd-code { margin-top: 1.8rem; color: var(--texte); } .bd-code summary { cursor: pointer; font: 700 1rem var(--ui); color: var(--texte); }
+@media (max-width: 620px) { .bd-col { width: 50px; } .bd-champ { flex-basis: 100%; } .bd-saisie .champ { flex: 1 1 100%; } }
+@media (forced-colors: active) { .bd-trou { border: 1px solid CanvasText; } .bd-trou[aria-pressed="true"] { forced-color-adjust: none; background: Highlight; } .bd-col.lue { outline: 3px solid Highlight; } }

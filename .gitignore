@@ -17,5 +17,7 @@
 !*.ps1
 !*.py
 !*.xml
+# Propre à la machine
+/.claude/
 Thumbs.db
 desktop.ini

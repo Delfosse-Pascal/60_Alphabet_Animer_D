@@ -1,0 +1,90 @@
+/* Phosphorama — pièces : cartes, mur, salle d'écoute, lettre du jour, spectacle, allumage, veille.
+   Une carte est un moniteur : l'écran porte l'image, le socle porte son nom. Le socle garde ses couleurs (vert pâle sur nuit) en jour comme en nuit, donc son contraste aussi. */
+
+/* 1. La carte */
+.piece { position: relative; min-width: 0; color: #e6ffec; }
+html body .piece-lien { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr auto; justify-items: center; height: 100%; color: #e6ffec; text-decoration: none; border-radius: 26px 26px 12px 12px; }
+.piece-fig { width: min(100%, 190px); height: auto; aspect-ratio: 1.08; border-width: 10px; box-shadow: 0 0 0 2px #020a04, 0 16px 24px -20px #000; transition: border-width .18s; }
+.piece:is(:hover, :focus-within) .piece-fig { border-width: 5px; } /* l'écran s'agrandit dans son cadre */
+.piece-nom, .piece-meta { width: 100%; padding-inline: .6rem; text-align: center; color: #e6ffec; background: #07170c; overflow-wrap: anywhere; }
+.piece-nom { position: relative; margin-top: 15px; padding-top: .5rem; font: 500 .92rem/1.25 var(--ui); border-top: 2px solid var(--c1); } .piece-nom b { display: block; font: 700 condensed 1.28rem/1.08 var(--titre); }
+.piece-nom::before { content: ""; position: absolute; left: calc(50% - 24px); bottom: 100%; width: 48px; height: 12px; margin-bottom: 2px; background: #4c9c63; clip-path: polygon(28% 0, 72% 0, 100% 100%, 0 100%); } /* le pied */
+.piece-nom::after { content: ""; position: absolute; right: 9px; top: 8px; width: 7px; height: 7px; border-radius: 50%; background: #0b2a14; box-shadow: 0 0 0 1.5px #4c9c63; } .piece:is(:hover, :focus-within) .piece-nom::after { background: #39ff6a; box-shadow: 0 0 0 1.5px #39ff6a, 0 0 8px #39ff6a; } /* le témoin */
+.piece-meta { display: block; padding-block: .1rem .55rem; font: 600 .78rem/1.35 var(--ui); border-radius: 0 0 12px 12px; }
+.piece:target .piece-nom { border-top-width: 6px; } .piece:target .piece-fig { box-shadow: 0 0 0 4px var(--accent1); }
+
+/* 2. Le mur */
+.mur { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 148px), 1fr)); gap: 1.7rem 1.1rem; padding: 14px 0 18px; }
+/* pas de content-visibility ici : la hauteur d'une rangée dépend de ses titres, une estimation ferait glisser « Voir plus » sous la souris */
+.mur-outils { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; margin-bottom: 1rem; }
+.touches { display: grid; grid-template-columns: repeat(18, minmax(0, 1fr)); gap: 6px; }
+html body .touche { display: grid; justify-items: center; align-content: center; min-width: 0; height: 58px; color: #e6ffec; background: #07170c; border-radius: 8px; box-shadow: inset 0 0 0 1.5px #4c9c63, inset 0 -6px 0 #0b2a14; transition: translate .12s; }
+.touche b { font: 700 condensed 1.42rem/1 var(--titre); } .touche small { font: 600 .74rem/1.2 var(--mono); }
+html body .touche:hover { color: #020a04; background: #8dffab; box-shadow: inset 0 0 0 1.5px #8dffab; } html body .touche[aria-pressed="true"] { color: var(--fond); background: var(--accent1); box-shadow: none; translate: 0 3px; } html body .touche.vide:not([aria-pressed="true"]) { color: #e6ffec; background: repeating-linear-gradient(135deg, #07170c 0 5px, #020a04 5px 10px); }
+html body .touche:focus-visible { outline: 3px solid #e6ffec !important; outline-offset: -4px; box-shadow: none !important; }
+.mur-champs { display: flex; flex-wrap: wrap; gap: .8rem 1.2rem; align-items: center; } #mur-recherche { width: 18rem; }
+.filtres { display: flex; flex-wrap: wrap; gap: .35rem; }
+.mur-compte { min-height: 1.5em; font: 600 .95rem/1.5 var(--ui); color: var(--texte); }
+.mur-vide { grid-column: 1 / -1; padding: 2rem 0; font: 600 1rem/1.5 var(--ui); color: var(--texte); }
+.mur-plus { margin: 1.4rem 0 0; text-align: center; }
+
+/* 3. La salle d'écoute et la lettre du jour */
+.pistes { display: grid; gap: 1rem; }
+.piste { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 1.4rem; align-items: center; padding: 1rem 1.6rem 1rem 1rem; color: var(--texte); background: var(--fond-carte); border: 1.5px solid var(--bordure); border-radius: var(--coin); }
+.piste.joue { border-color: var(--accent1); box-shadow: 0 0 0 2px var(--accent1); }
+.disque { display: block; width: 100%; max-width: 170px; aspect-ratio: 1; justify-self: center; } .disque canvas { display: block; width: 100%; height: 100%; }
+.piste.joue .disque canvas { animation: tourne 48s linear infinite; }
+@keyframes tourne { to { rotate: 360deg; } }
+.piste-titre { margin: 0; font: 700 condensed 1.45rem/1.2 var(--titre); color: var(--texte); overflow-wrap: anywhere; } .piste-meta { margin: .15rem 0 .5rem; font: 600 .86rem var(--mono); color: var(--texte); }
+.onde { position: relative; height: 58px; overflow: clip; cursor: pointer; color: var(--accent1); } .onde svg { display: block; width: 100%; height: 100%; } .onde .joue-part { color: var(--texte); clip-path: inset(0 calc(100% - var(--prog, 0) * 100%) 0 0); }
+.onde::after { content: ""; position: absolute; inset: 0; border-left: 2px solid var(--texte); translate: calc(var(--prog, 0) * 100%); pointer-events: none; }
+.piste-commandes { display: flex; align-items: center; gap: .9rem; margin-top: .6rem; } .piste-temps { font: 600 .86rem var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--texte); }
+html body .piste-jouer { width: 50px; height: 50px; font: 700 1rem/1 var(--ui); color: var(--fond); background: var(--accent1); border-radius: 12px; } html body .piste-jouer:hover { color: var(--fond); background: var(--texte); }
+.jour-carte { display: grid; grid-template-columns: minmax(0, 210px) minmax(0, 1fr); gap: 2.2rem; align-items: center; min-height: 270px; } .jour-carte .intro { margin: 0 0 1rem; font-size: 1.12rem; } .jour-titre { margin: 0 0 .4rem; font: 700 condensed 2rem/1.05 var(--titre); color: var(--texte); } .jour-carte .piece-fig { width: min(100%, 206px); }
+
+/* 4. Spectacle : une lettre en grand, le même signe des autres alphabets tourne autour */
+html:has(#spectacle[open]) { overflow: hidden; }
+html body dialog.spectacle { width: 100vw; height: 100vh; max-width: none; max-height: none; margin: 0; border: 0; border-radius: 0; color: #e6ffec; background: #020a04; overflow: hidden; }
+.sp-scene { position: relative; width: 100%; height: 100%; color: #e6ffec; background: radial-gradient(circle at 50% 44%, color-mix(in oklab, var(--c1, #39ff6a) 62%, #020a04), color-mix(in oklab, var(--c2, #0f9d3f) 26%, #020a04) 44%, #020a04 78%); }
+.sp-lettre { position: absolute; left: 50%; top: 44%; width: min(44vh, 44vw); height: min(44vh, 44vw); object-fit: contain; translate: -50% -50%; opacity: 0; transition: opacity 1.1s; filter: drop-shadow(0 0 1.5px #e6ffec) drop-shadow(0 18px 40px rgba(2, 10, 4, .7)); }
+.sp-lettre.vue { opacity: 1; animation: monte-doux 7.6s linear both; }
+@keyframes monte-doux { from { transform: translateY(5%) scale(.93); } to { transform: translateY(-4%) scale(1.07); } }
+.sp-lettre + .fige { position: absolute; left: 50%; top: 44%; width: min(44vh, 44vw); height: min(44vh, 44vw); object-fit: contain; translate: -50% -50%; opacity: 0; transition: opacity 1.1s; filter: drop-shadow(0 0 1.5px #e6ffec) drop-shadow(0 18px 40px rgba(2, 10, 4, .7)); } .sp-lettre.vue + .fige { opacity: 1; }
+.sp-ronde { position: absolute; left: 50%; top: 44%; width: 0; height: 0; } .sp-ronde > div { animation: orbite 90s linear infinite; } html.images-figees .sp-ronde :is(div, img) { animation: none; } /* la ronde et ses lettres partent ensemble : les lettres restent droites */
+.sp-ronde i { position: absolute; left: -36px; top: -36px; width: 72px; height: 72px; transform: rotate(var(--a)) translateX(min(37vh, 42vw)) rotate(calc(var(--a) * -1)); } .sp-ronde img { display: block; width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 0 1px #e6ffec); animation: orbite 90s linear infinite reverse; }
+.sp-legende { position: absolute; left: 24px; bottom: 24px; max-width: min(640px, calc(100vw - 30rem)); padding: .8rem 1.3rem 1rem; border-radius: 14px; color: #e6ffec; background: rgba(2, 10, 4, .9); border: 1.5px solid #4c9c63; overflow: clip; }
+.sp-legende h2 { margin: 0; font: 700 condensed 1.7rem/1.1 var(--titre); color: #e6ffec; overflow-wrap: anywhere; } .sp-legende p { margin: .2rem 0 0; font: 600 .92rem/1.4 var(--ui); color: #e6ffec; }
+.sp-temps { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: #8dffab; transform-origin: 0 50%; transform: scaleX(0); } .sp-temps.court { animation: file 7s linear both; }
+@keyframes file { to { transform: scaleX(1); } }
+.sp-commandes { position: absolute; right: 24px; bottom: 24px; display: flex; flex-wrap: wrap; gap: .4rem; }
+html body .sp-commandes .mini { position: static; width: auto; height: auto; padding: .6rem 1rem; font: 600 .9rem/1.2 var(--ui); color: #e6ffec; background: #07170c; border: 1.5px solid #8dffab; border-radius: 9px; } html body .sp-commandes .mini:hover { color: #020a04; background: #8dffab; }
+html body .spectacle :focus-visible { outline-color: #e6ffec !important; box-shadow: 0 0 0 6px #020a04 !important; }
+
+/* 5. Allumage : un point, un trait, puis l'image s'ouvre */
+#allumage { position: fixed; inset: 0; z-index: 99970; /* le clic qui passe l'entrée n'ouvre rien dessous */ overflow: clip; color: #e6ffec; }
+#allumage i { position: absolute; inset: 0 0 50%; background: #020a04; transform-origin: 50% 0; animation: ouvre .38s .78s cubic-bezier(.6, 0, .3, 1) both; } #allumage .al-bas { inset: 50% 0 0; transform-origin: 50% 100%; }
+@keyframes ouvre { to { transform: scaleY(0); } }
+.al-trait { position: absolute; left: 0; right: 0; top: calc(50% - 2px); height: 4px; border-radius: 4px; background: #39ff6a; box-shadow: 0 0 18px #39ff6a; animation: al-trait 1.16s cubic-bezier(.3, .7, .3, 1) both; }
+@keyframes al-trait { from { transform: scaleX(.004); } 14% { transform: scaleX(.004); } 48% { transform: scaleX(.86); } 67% { transform: scaleX(1); } to { transform: scale(1, 0); } }
+#allumage p { position: absolute; left: 50%; top: calc(50% + 26px); translate: -50%; margin: 0; padding: 2px 8px; white-space: nowrap; font: 700 1.2rem var(--mono); color: #e6ffec; background: #020a04; animation: al-texte 1.16s steps(1) both; } @keyframes al-texte { 66% { visibility: hidden; } to { visibility: hidden; } }
+
+/* 6. Veille : tout s'efface, le mur donne l'heure */
+html.veille :is(.dock, nav, header.ancre-menu, .ruban, .hero-pupitre, main > :not(.hero)) { opacity: 0; transition: opacity 1.2s; } html.veille #calque-curseur { display: none; } html.veille { overflow: hidden; }
+
+/* 7. Petits écrans */
+@media (max-width: 900px) { .touches { grid-template-columns: repeat(12, minmax(0, 1fr)); } .sp-legende { max-width: calc(100vw - 48px); } .sp-commandes { left: 24px; right: 24px; bottom: auto; top: 24px; } }
+@media (max-width: 620px) {
+  .mur { grid-template-columns: repeat(auto-fill, minmax(min(100%, 128px), 1fr)); gap: 1.4rem .7rem; } .touches { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .piste, .jour-carte { grid-template-columns: minmax(0, 1fr); } .piste { padding: 1.1rem; } .jour-carte .piece { width: min(100%, 210px); justify-self: center; } #mur-recherche { width: 100%; } .mur-champs .champ { flex: 1 1 100%; }
+}
+
+/* 8. Accessibilité et impression */
+@media (prefers-contrast: more) { .piece-nom, .piece-meta, html body .touche { background: #020a04; } .piece-lien { outline: 2px solid var(--texte); } .piste { border-width: 2px; border-color: var(--texte); } }
+@media (forced-colors: active) {
+  .piece-nom::before, .piece-nom::after, #allumage { display: none !important; }
+  .piece-lien, .piste, html body .touche { border: 1px solid CanvasText; clip-path: none; } .onde { color: CanvasText; } .joue-part { color: Highlight; }
+}
+@media print {
+  .mur-outils, .mur-plus, .piste-commandes { display: none !important; } .mur > .piece { content-visibility: visible; break-inside: avoid; } html body .piece :is(.piece-nom, .piece-nom b, .piece-meta) { color: #111 !important; background: #fff !important; } .onde { color: #444; }
+}
+@media (prefers-reduced-motion: reduce) { .piste.joue .disque canvas, .sp-ronde > div, .sp-ronde img, .sp-lettre, .sp-temps { animation: none !important; } }

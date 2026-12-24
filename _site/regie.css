@@ -1,0 +1,20 @@
+/* Phosphorama — la régie : le mur reste nuit en jour comme en nuit ; ses commandes suivent le thème */
+#regie { --rg-h: clamp(300px, calc(100vh - 520px), 660px); display: block; background: var(--fond); color: var(--texte); }
+#regie[data-vue="salle"] { --rg-h: clamp(380px, calc(100vh - 230px), 1000px); }
+@media (scripting: enabled) { #regie:empty { min-height: calc(var(--rg-h) + 112px); } } /* sa place est gardée : rien ne saute à l'arrivée du mur */
+.rg-scene { position: relative; height: var(--rg-h); overflow: clip; color: #e6ffec; background: #020a04; border-block: 2px solid #4c9c63; touch-action: pan-y; user-select: none; }
+html body .rg-scene:focus-visible { outline: 3px solid #e6ffec !important; outline-offset: -6px; box-shadow: none !important; }
+.rg-mur { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.rg-vifs { position: absolute; left: 0; top: 0; width: 100%; height: 100%; transform-origin: 0 0; pointer-events: none; }
+.rg-vif { position: absolute; display: block; } .rg-vif :is(img, .fige) { width: 100%; height: 100%; object-fit: contain; }
+.rg-info { position: absolute; left: 12px; bottom: 10px; max-width: calc(100% - 24px); margin: 0; padding: .3rem .7rem; font: 600 .92rem/1.35 var(--mono); color: #e6ffec; background: #020a04; border: 1.5px solid #4c9c63; border-radius: 7px; pointer-events: none; }
+.rg-barre { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1.2rem; max-width: 1400px; margin: 0 auto; padding: .7rem 20px .2rem; }
+.rg-champ { display: inline-flex; align-items: center; gap: .6rem; font: 600 .95rem var(--ui); color: var(--texte); }
+html body .rg-champ input { width: 15rem; max-width: 100%; min-width: 0; margin: 0 !important; padding: .5rem .8rem; font: 700 1.05rem var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--texte) !important; background: var(--fond-carte) !important; border: 2px solid var(--accent1); border-radius: 9px; }
+.rg-loupe { display: flex; gap: .35rem; margin-left: auto; } .rg-loupe [data-rg="moins"], .rg-loupe [data-rg="plus"] { min-width: 40px; font: 700 1.05rem/1 var(--mono); }
+.rg-aide { max-width: 1400px; margin: 0 auto; padding: .3rem 20px .4rem; font: 500 .9rem/1.45 var(--ui); color: var(--texte); }
+#regie.rg-panne .rg-scene { height: auto; min-height: 120px; }
+#regie:fullscreen { display: flex; flex-direction: column; } #regie:fullscreen .rg-scene { flex: 1; height: auto; } #regie:fullscreen .rg-aide { display: none; }
+#regie.plein { position: fixed; inset: 0; z-index: 9600; background: #020a04; } #regie.plein .rg-scene { height: 100%; border: 0; } #regie.plein :is(.rg-barre, .rg-aide, .rg-info) { display: none; }
+@media (max-width: 620px) { #regie { --rg-h: clamp(280px, 46vh, 420px); } #regie[data-vue="salle"] { --rg-h: 60vh; } @media (scripting: enabled) { #regie:empty { min-height: calc(var(--rg-h) + 262px); } } .rg-barre, .rg-aide { padding-inline: 12px; } .rg-champ { flex: 1 1 100%; } html body .rg-champ input { flex: 1; width: auto; } }
+@media (forced-colors: active) { .rg-scene, .rg-info { border: 1px solid CanvasText; } }

@@ -1,83 +1,102 @@
-# 60_Alphabet_Animer_D
+# 60_Alphabet_Animer_D : « Phosphorama »
 
-<!-- bloc-github:debut -->
-> 📦 **Dépôt GitHub de la collection « 60_Alphabet_Animer_D »** — fichiers texte uniquement ; les médias restent sur le site.
+Un site statique pour parcourir 59 alphabets : 1 637 images, dont 1 073 animées. Chaque lettre est derrière son tube cathodique ; un mot tapé s'écrit sur le mur avec les tubes.
 
-- 🌐 **Site en ligne** : <https://filedn.eu/llN3kr5vmyEBPIWCwFj3O6h/60_Alphabet_Animer_D/index.html>
-- 💾 **En local** : copiez le dossier complet (avec les médias) et double-cliquez sur `index.html`.
+- **Site en ligne** : <https://filedn.eu/llN3kr5vmyEBPIWCwFj3O6h/60_Alphabet_Animer_D/index.html> (l'adresse du site complet, avec ses images ; elle montre la version qui y a été déposée en dernier)
+- **En local** : ouvrez `index.html` d'un double-clic, depuis le dossier complet qui contient les images et les musiques. Aucun serveur, aucune installation.
 
-## 📁 Contenu du dossier
+## Les images et les musiques ne sont pas dans ce dépôt
 
-| Dossier | Contenu (premier niveau) |
+Ce dépôt ne contient que les fichiers texte du site : HTML, CSS, JavaScript, JSON, Python, Markdown. Un clone affiche donc les pages sans leurs images ; seul le mur de tubes garde ses vignettes, écrites dans `atlas.js`. Le site complet s'ouvre depuis le dossier local, qui contient en plus :
+
+| Dossier local | Contenu |
 |---|---|
-| racine | HTML : 61 · images : 3 · textes : 2 · sous-dossiers (non versionnés) : 60 |
-| `01/` | images : 26 |
-| `02/` | images : 26 |
-| `03/` | images : 26 |
-| `04/` | images : 26 |
-| `05/` | images : 26 |
-| `06/` | images : 35 |
-| `07/` | images : 26 |
-| `08/` | images : 26 |
-| `09/` | images : 26 |
-| `10/` | images : 26 |
-| `11/` | images : 26 |
-| `12/` | images : 26 |
-| `13/` | images : 40 |
-| `14/` | images : 26 |
-| `15/` | images : 36 |
-| `16/` | images : 26 |
-| `17/` | images : 26 |
-| `18/` | images : 26 |
-| `19/` | images : 26 |
-| `20/` | images : 26 |
-| `21/` | images : 26 |
-| `22/` | images : 26 |
-| `23/` | images : 26 |
-| `24/` | images : 26 |
-| `25/` | images : 26 |
-| `26/` | images : 26 |
-| `27/` | images : 26 |
-| `28/` | images : 26 |
-| `29/` | images : 48 |
-| `30/` | images : 40 |
-| `31/` | images : 26 |
-| `32/` | images : 26 |
-| `33/` | images : 26 |
-| `34/` | images : 26 |
-| `35/` | images : 26 |
-| `36/` | images : 36 |
-| `37/` | images : 26 |
-| `38/` | images : 26 |
-| `39/` | images : 26 |
-| `40/` | images : 26 |
-| `41/` | images : 26 |
-| `42/` | images : 26 |
-| `43/` | images : 27 |
-| `44/` | images : 26 |
-| `45/` | images : 26 |
-| `46/` | images : 26 |
-| `47/` | images : 26 |
-| `48/` | images : 26 |
-| `49/` | images : 26 |
-| `50/` | images : 36 |
-| `51/` | images : 26 |
-| `52/` | images : 28 |
-| `53/` | images : 26 |
-| `54/` | images : 38 |
-| `55/` | images : 26 |
-| `56/` | images : 26 |
-| `57/` | images : 26 |
-| `58/` | images : 26 |
-| `59/` | images : 52 |
-| `60/` | images : 52 |
+| `image/01` à `60` | 1 663 GIF : 1 637 montrés, et 26 versions plus petites des mêmes images, gardées sans être montrées. Le tiroir `26` est vide |
+| `musique/` | 13 fichiers mp3, 2 h 06 min |
+| `_site/paquets/` | les vues de chaque GIF, pour le vectorscope (refait par `paquets.py`) |
+| `_site/fixes/` | 131 images fixes, pour les GIF dont la première vue est vide ou incomplète (refait par `generer.py`) |
+| `_site/spectres/` | le spectre des 13 musiques (refait par `generer.py`) |
+| `_site/tests/` | le banc de test et le contrôle des liens |
+| `_site/cache/` | les mesures déjà faites |
 
-## 🚫 Ce que ce dépôt GitHub contient (et ne contient pas)
+Les images étaient auparavant rangées à la racine, dans soixante dossiers numérotés ; l'ancien site reste dans l'historique du dépôt.
 
-- Seuls les **fichiers texte** (HTML, CSS, JS, JSON, Markdown, TXT, scripts) de la racine et des sous-dossiers directs sont versionnés, 10 Mo maximum par fichier.
-- **Ne sont pas versionnés** : images, audio, vidéos, polices, curseurs, PDF et ebooks, archives, exécutables, ainsi que tous les sous-dossiers de 2e niveau et plus.
-- Un clone du dépôt ne contient donc pas les médias : la consultation complète se fait en ligne ou avec une copie locale du dossier.
-<!-- bloc-github:fin -->
+## Ce qu'on peut y faire
+
+- **La régie** (`pages/regie.html`) : les 1 637 tubes dans une seule scène WebGL2. Tapez un mot, le mur l'écrit. Tapez une lettre, ses tubes se rassemblent. Cinq rangements : par alphabet, de A à Z, par cadence, par couleur, par ressemblance.
+- **Le vectorscope** (`pages/vectorscope.html`) : le contour d'une lettre devient un trait et un son. Le fichier WAV, branché sur un oscilloscope en mode XY, redessine la lettre.
+- **La bande perforée** (`pages/bande.html`) : un message codé comme sur un téléscripteur, avec les vraies lettres. Il se transmet en son et se relit depuis un fichier WAV.
+- **Le mur d'images** : chercher par signe, par alphabet, par mot, trier par couleur, cadence ou ressemblance.
+- **La salle d'écoute** : 13 musiques, avec leur onde et leur spectre réels.
+- Vingt thèmes, dont huit tirés des alphabets, chacun en clair et en sombre, neuf polices, une console de commandes (`Ctrl` + `K`), un spectacle en plein écran, un bouton pour figer toutes les lettres.
+
+## La barre du haut
+
+Sept écrans, toujours visibles : **Accueil**, **Calligraphie** (police du texte), **Thèmes**, **Musique**, **Console**, **Hasard** (une lettre au hasard) et **Spectacle**. Le thème de départ est *Terminal 2084*. Le thème, la clarté et la police choisis sont retenus d'une page à l'autre.
+
+Le bouton **Musique** ouvre une petite fenêtre, pour que la musique continue quand on change de page. Si le navigateur la bloque, autorisez les fenêtres pop-up pour ce site.
+
+## Raccourcis
+
+| Touche | Effet |
+|---|---|
+| `Ctrl` + `K` ou `/` | la console : chercher une lettre, un alphabet, une musique, ou lancer une commande |
+| `←` `→` dans la visionneuse | image précédente, image suivante |
+| une lettre, sur le mur de tubes | rassemble ses tubes ; les flèches vont de l'un à l'autre, `Entrée` ouvre, `Échap` relâche |
+| `Échap` | ferme la fenêtre ouverte |
+
+## Technologies
+
+HTML, CSS, JavaScript et GLSL écrits à la main, sans framework ni bibliothèque. Les pages sont produites par un script Python (NumPy et Pillow). Le site fonctionne hors ligne ; en ligne, il ajoute les menus communs aux autres sites de la collection.
+
+Les capacités récentes de Chrome sont utilisées quand elles existent ; sinon le site s'en passe :
+
+| Capacité | Sert à | Sans elle |
+|---|---|---|
+| WebGL2 | le mur de tubes et la lumière d'ambiance | dessin en canvas 2D, dégradé CSS |
+| OffscreenCanvas dans un Worker | le tracé du vectorscope | tracé sur le fil principal |
+| `shape()` dans `clip-path` | le bas courbe des écrans | coins arrondis |
+| View Transitions | le fondu entre deux thèmes | changement immédiat |
+| Animations liées au défilement | l'apparition des blocs | `IntersectionObserver` |
+| Screen Wake Lock | l'écran allumé pendant le spectacle | rien ne manque |
+
+## Organisation
+
+| Fichier | Rôle |
+|---|---|
+| `index.html` | l'accueil |
+| `pages/01-….html` à `59-….html` | un alphabet par page |
+| `pages/regie.html`, `vectorscope.html`, `bande.html`, `ecoute.html` | le mur de tubes, le vectorscope, la bande perforée, la salle d'écoute |
+| `_site/site.js`, `effets.js`, `lumiere.js` | navigation, thèmes et curseur ; mur, visionneuse et spectacle ; lumière d'ambiance |
+| `_site/regie.js`, `vectorscope.js`, `bande.js`, `gif.js`, `visionneuse.js` | les modules propres à ce site |
+| `_site/site.css`, `pieces.css` | la mise en forme |
+| `_site/catalogue.py` | le nom de chaque alphabet et la lettre de chaque image |
+| `_site/images.py`, `medias.py`, `atlas.py`, `paquets.py` | les mesures des images et des musiques, les vignettes du mur, les vues des GIF |
+| `_site/generer.py`, `themes.py` | écrit toutes les pages et contrôle les contrastes ; calcule les thèmes |
+| `_site/univers.md` | l'idée du site et ses choix |
+
+## Refaire le site
+
+Depuis le dossier local complet, avec Python 3.12 ou plus récent, NumPy et Pillow :
+
+```powershell
+python _site\images.py
+python _site\atlas.py
+python _site\paquets.py
+python _site\generer.py --sans-inscription
+```
+
+Les trois premières commandes ne servent que si les images ont changé. `medias.py` a besoin de `ffmpeg` et n'est lancé que si une musique a changé.
+
+Le banc de test pilote Chrome (Node 22 ou plus récent) ; il est dans le dossier local, pas dans ce dépôt :
+
+```powershell
+node _site\tests\garde.mjs --neuf socle horsligne liens modules retouches contraste optique a11y reduit capacites perf
+```
+
+## Accessibilité
+
+Contraste calculé pour chaque thème (4,5:1 au moins pour le texte), navigation au clavier, lettres figées et animations coupées quand le système demande moins de mouvement.
 
 ---
 *Collection de Pascal Delfosse — <https://filedn.eu/llN3kr5vmyEBPIWCwFj3O6h/>*

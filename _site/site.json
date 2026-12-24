@@ -1,0 +1,21 @@
+{
+ "id": "60_Alphabet_Animer_D",
+ "titre": "Phosphorama · 1 637 lettres, dont 1 073 animées",
+ "date": "2026-12-24",
+ "palette": "terminal-2084",
+ "medias": 1650,
+ "types": [
+  "image",
+  "audio",
+  "musique"
+ ],
+ "apercu": "_site/apercu.jpg",
+ "curseur": {
+  "forme": "figure de Lissajous de 34 px tracée en continu par un faisceau ; ses deux fréquences viennent du nombre de vues de l'image survolée, sa vitesse de sa cadence ; elle s'aplatit dans le sens du mouvement",
+  "centre": "spot d'électrons : point phosphore clair #e6ffec de 5 px cerclé de nuit #020a04, sur le point visé exact",
+  "couleur": "la figure passe de c1 à c2, les deux couleurs principales de l'image survolée ; au repos les verts de la palette",
+  "trainee": "rémanence : le chemin du spot reste gravé en une ligne continue qui vire du clair au vert sombre puis s'éteint (canvas, 90 points au plus)",
+  "survol": "balayage : une ligne d'électrons descend une fois sur l'élément visé puis reste dessous comme une règle graduée d'un trait par vue + étiquette avec la vraie lettre animée dedans",
+  "clic": "extinction du tube : un trait horizontal se referme en point + 8 à 14 segments d'afficheur éjectés + onde de rémanence dans le shader"
+ }
+}
