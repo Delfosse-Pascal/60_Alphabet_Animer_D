@@ -1,19 +1,19 @@
 # 60_Alphabet_Animer_D : « Phosphorama »
 
-Un site statique pour parcourir 59 alphabets : 1 637 images, dont 1 073 animées. Chaque lettre est derrière son tube cathodique ; un mot tapé s'écrit sur le mur avec les tubes.
+Un site statique pour parcourir 59 alphabets : 1 637 images, dont 1 073 animées. Chaque lettre est derrière son tube cathodique ; un mot tapé s'écrit avec les vraies images.
 
 - **Site en ligne** : <https://filedn.eu/llN3kr5vmyEBPIWCwFj3O6h/60_Alphabet_Animer_D/index.html> (l'adresse du site complet, avec ses images ; elle montre la version qui y a été déposée en dernier)
 - **En local** : ouvrez `index.html` d'un double-clic, depuis le dossier complet qui contient les images et les musiques. Aucun serveur, aucune installation.
 
 ## Les images et les musiques ne sont pas dans ce dépôt
 
-Ce dépôt ne contient que les fichiers texte du site : HTML, CSS, JavaScript, JSON, Python, Markdown. Un clone affiche donc les pages sans leurs images ; seul le mur de tubes garde ses vignettes, écrites dans `atlas.js`. Le site complet s'ouvre depuis le dossier local, qui contient en plus :
+Ce dépôt ne contient que les fichiers texte du site : HTML, CSS, JavaScript, JSON, Python, Markdown. Un clone affiche donc les pages sans leurs images ; seul le mur de tubes garde ses vignettes, fixes, écrites dans `atlas.js`. Le site complet s'ouvre depuis le dossier local, qui contient en plus :
 
 | Dossier local | Contenu |
 |---|---|
 | `image/01` à `59` | 1 663 GIF : 1 637 montrés, et 26 versions plus petites des mêmes images, gardées sans être montrées |
 | `musique/` | 13 fichiers mp3, 2 h 06 min |
-| `_site/paquets/` | les vues de chaque GIF, pour le vectorscope (refait par `paquets.py`) |
+| `_site/paquets/` | les vues de chaque GIF, pour le vectorscope (refait par `paquets.py`), et `mouvement.js`, qui fait bouger le mur (refait par `atlas.py`) |
 | `_site/fixes/` | 131 images fixes, pour les GIF dont la première vue est vide ou incomplète (refait par `generer.py`) |
 | `_site/spectres/` | le spectre des 13 musiques (refait par `generer.py`) |
 | `_site/tests/` | le banc de test et le contrôle des liens |
@@ -23,7 +23,8 @@ Les images étaient auparavant rangées à la racine, dans soixante dossiers num
 
 ## Ce qu'on peut y faire
 
-- **La régie** (`pages/regie.html`) : les 1 637 tubes dans une seule scène WebGL2. Tapez un mot, le mur l'écrit. Tapez une lettre, ses tubes se rassemblent. Cinq rangements : par alphabet, de A à Z, par cadence, par couleur, par ressemblance.
+- **L'enseigne de l'accueil** : un mot écrit en grand avec les vraies images animées, entre deux rangées de tubes qui défilent. Un tube après l'autre change d'alphabet. Tapez votre mot, elle l'écrit.
+- **La régie** (`pages/regie.html`) : les 1 637 tubes dans une seule scène WebGL2, où chaque lettre animée bouge à sa vitesse. Tapez un mot, le mur l'écrit. Tapez une lettre, ses tubes se rassemblent. Cinq rangements : par couleur, par alphabet, de A à Z, par cadence, par ressemblance.
 - **Le vectorscope** (`pages/vectorscope.html`) : le contour d'une lettre devient un trait et un son. Le fichier WAV, branché sur un oscilloscope en mode XY, redessine la lettre.
 - **La bande perforée** (`pages/bande.html`) : un message codé comme sur un téléscripteur, avec les vraies lettres. Il se transmet en son et se relit depuis un fichier WAV.
 - **Le mur d'images** : chercher par signe, par alphabet, par mot, trier par couleur, cadence ou ressemblance.
@@ -68,7 +69,7 @@ Les capacités récentes de Chrome sont utilisées quand elles existent ; sinon 
 | `pages/01-….html` à `59-….html` | un alphabet par page |
 | `pages/regie.html`, `vectorscope.html`, `bande.html`, `ecoute.html` | le mur de tubes, le vectorscope, la bande perforée, la salle d'écoute |
 | `_site/site.js`, `effets.js`, `lumiere.js` | navigation, thèmes et curseur ; mur, visionneuse et spectacle ; lumière d'ambiance |
-| `_site/regie.js`, `vectorscope.js`, `bande.js`, `gif.js`, `visionneuse.js` | les modules propres à ce site |
+| `_site/vitrine.js`, `regie.js`, `vectorscope.js`, `bande.js`, `gif.js`, `visionneuse.js` | les modules propres à ce site |
 | `_site/site.css`, `pieces.css` | la mise en forme |
 | `_site/catalogue.py` | le nom de chaque alphabet et la lettre de chaque image |
 | `_site/images.py`, `medias.py`, `atlas.py`, `paquets.py` | les mesures des images et des musiques, les vignettes du mur, les vues des GIF |

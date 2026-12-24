@@ -6,7 +6,7 @@ var D = document, H = D.documentElement, S = window.SITE, E = window.EFFETS = wi
 if (!S || !hote || !(window.MODULES || {}).regie) return;
 var N = S.N, reduit = S.reduit, SALLE = hote.getAttribute("data-vue") === "salle", api = E.regie = { pret: false, rendu: "", mode: "repos", nb: N, images: 0 };
 if (!S.lettre(0)) { hote.textContent = S.MANQUE; return; }
-var RANGS = [["alphabet", "Par alphabet"], ["lettre", "De A à Z"], ["cadence", "Par cadence"], ["couleur", "Par couleur"], ["ressemblance", "Par ressemblance"]];
+var RANGS = [["couleur", "Par couleur"], ["alphabet", "Par alphabet"], ["lettre", "De A à Z"], ["cadence", "Par cadence"], ["ressemblance", "Par ressemblance"]];
 hote.innerHTML = '<div class="rg-scene" tabindex="0" role="application" aria-label="Le mur de tubes" aria-describedby="rg-aide"><canvas class="rg-mur" aria-hidden="true"></canvas><div class="rg-vifs" aria-hidden="true"></div><p class="rg-info" aria-live="polite">Les tubes chauffent…</p></div>' +
   '<div class="rg-barre"><label class="rg-champ"><span>Écrire sur le mur</span><input type="text" maxlength="24" autocomplete="off" spellcheck="false" placeholder="BONSOIR"></label><button type="button" class="mini" data-rg="effacer" hidden>✕ Effacer</button>' +
   '<div class="filtres" role="group" aria-label="Ranger les tubes">' + RANGS.map(function (r, k) { return '<button type="button" class="filtre" data-rang="' + r[0] + '" aria-pressed="' + !k + '">' + r[1] + "</button>"; }).join("") + "</div>" +
@@ -22,7 +22,7 @@ function propre(t) { return S.sansAccent(String(t).replace(/[’‘]/g, "'").rep
 function couper(mots, max) { var l = [""]; mots.forEach(function (m) { var f = l[l.length - 1]; if (f && f.length + 1 + m.length > max) l.push(m); else l[l.length - 1] = f ? f + " " + m : m; }); return l; }
 
 /* ---- les places : x, y (centre), côté, lumière ; en pixels de la scène */
-var L = [], CARS = {}, W = 0, Ht = 0, DE = new Float32Array(N * 4), VERS = new Float32Array(N * 4), ordre = [], choisis = [], rang = "alphabet", grilles = {}, texte = "", retard = new Float32Array(N), cote0 = 20;
+var L = [], CARS = {}, W = 0, Ht = 0, DE = new Float32Array(N * 4), VERS = new Float32Array(N * 4), ordre = [], choisis = [], rang = "couleur", grilles = {}, texte = "", retard = new Float32Array(N), cote0 = 20;
 for (var i = 0; i < N; i++) { var l = S.lettre(i), c0 = S.sansAccent(l.car).toUpperCase(); L.push(l); (CARS[c0] = CARS[c0] || []).push(i); ordre.push(i); }
 function teinte(h) { var c = S.hexRgb(h), M = Math.max.apply(0, c), m = Math.min.apply(0, c), d = M - m; return d < 26 ? 10 + M / 255 : ((M === c[0] ? (c[1] - c[2]) / d + 6 : M === c[1] ? (c[2] - c[0]) / d + 2 : (c[0] - c[1]) / d + 4) % 6); }
 function suite(nom, cols) { // l'ordre des images, case par case, ligne après ligne
@@ -65,31 +65,31 @@ function sous(x, y) { // le tube sous un point de la scène
 }
 function position(i) { var d = i * 4; return { x: W / 2 + (VERS[d] - cx) * Z, y: Ht / 2 + (VERS[d + 1] - cy) * Z, s: VERS[d + 2] * Z, l: VERS[d + 3] }; }
 
-/* ---- WebGL2 : un rectangle par tube, le verre bombé et le balayage sont calculés */
-var gl = null, pr = null, tampon = null, tex = null, A = null, im = null, sel = -1, tDebut = -1e9, DUREE = 1150, raf = 0, avant = 0, visible = true, t0 = performance.now(), doux = new Float32Array(16), PAS = 17, donnees = new Float32Array(N * PAS), ctx = null;
-var VS = "#version 300 es\nprecision highp float;layout(location=0)in vec4 a0;layout(location=1)in vec4 a1;layout(location=2)in vec4 aI;layout(location=3)in vec3 aC;layout(location=4)in vec2 aP;uniform vec2 res,cam;uniform float zoom,tr,cols,sel,dpr;out vec2 v;out vec3 c;flat out vec4 k;flat out vec2 cel;out vec2 sc;flat out float px;" +
+/* ---- WebGL2 : un rectangle par tube, le verre bombé est calculé */
+var gl = null, pr = null, tampon = null, tex = null, A = null, im = null, sel = -1, tDebut = -1e9, DUREE = 1150, raf = 0, avant = 0, visible = true, doux = new Float32Array(16), PAS = 20, MV = null, tVues = 0, tAvant = 0, donnees = new Float32Array(N * PAS), ctx = null;
+var VS = "#version 300 es\nprecision highp float;layout(location=0)in vec4 a0;layout(location=1)in vec4 a1;layout(location=2)in vec4 aI;layout(location=3)in vec3 aC;layout(location=4)in vec2 aP;layout(location=5)in vec3 aM;uniform vec2 res,cam;uniform float zoom,tr,cols,sel,dpr,tv;out vec2 v;out vec3 c;flat out vec4 k;flat out vec2 cel;out vec2 sc;flat out float px;" +
   "void main(){vec2 q=vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.;float u=clamp((tr-aI.y*.4)/.6,0.,1.),e=u*u*(3.-2.*u),b=sin(3.14159*u),d=length(a1.xy-a0.xy);vec2 p=mix(a0.xy,a1.xy,e);p.y-=b*d*.10;float s=mix(a0.z,a1.z,e)*(1.+.5*b*min(1.,d/90.));" +
-  "v=q;c=aC;k=vec4(mix(a0.w,a1.w,e),aI.z,aI.w,step(abs(aI.x-sel),.1));cel=vec2(mod(aI.x,cols),floor(aI.x/cols));px=s*zoom*dpr;vec2 w=((p+q*s*.5)-cam)*zoom+res*.5;sc=aP;gl_Position=vec4(w.x/res.x*2.-1.,1.-w.y/res.y*2.,0.,1.);}";
-var FS = "#version 300 es\nprecision highp float;in vec2 v;in vec3 c;flat in vec4 k;flat in vec2 cel;in vec2 sc;flat in float px;uniform sampler2D atl;uniform vec2 taille;uniform float temps,niv,bandes[16];uniform vec3 th;out vec4 o;" +
+  "v=q;c=aC;k=vec4(mix(a0.w,a1.w,e),aI.z,aI.w,step(abs(aI.x-sel),.1));int n=int(aM.x+.5)+(aM.z>0.?int(min(fract(tv/aM.z)*aM.y,aM.y-.5)):0),nc=int(cols+.5);cel=vec2(n%nc,n/nc);px=s*zoom*dpr;vec2 w=((p+q*s*.5)-cam)*zoom+res*.5;sc=aP;gl_Position=vec4(w.x/res.x*2.-1.,1.-w.y/res.y*2.,0.,1.);}";
+var FS = "#version 300 es\nprecision highp float;in vec2 v;in vec3 c;flat in vec4 k;flat in vec2 cel;in vec2 sc;flat in float px;uniform sampler2D atl;uniform vec2 taille;uniform float niv,bandes[16];uniform vec3 th;out vec4 o;" +
   "void main(){vec2 a=abs(v);float d=pow(pow(a.x,5.)+pow(a.y,5.),.2),aa=2.4/px,corps=smoothstep(.97,.97-aa*1.4,d);if(corps<.01)discard;" +
-  "float bord=clamp(3.4/px,.05,.16),verre=smoothstep(.95-bord+aa,.95-bord-aa,d),clair=step(.5,fract(k.z*.5+.01)*2.),vide=step(1.5,k.z);vec3 e=mix(vec3(.022,.105,.052),vec3(.80,.93,.84),clair);" +
-  "e*=1.-.35*dot(v,v)*.5;e+=c*.16*(1.-clair);vec2 u=v*(1.+.05*dot(v,v))/(.95-bord)*.5+.5;vec4 t=vec4(0.);if(u.x>0.&&u.x<1.&&u.y>0.&&u.y<1.)t=textureLod(atl,(cel*48.+1.5+u*45.)/taille,max(0.,log2(45./px)));" +
-  "e=mix(e,t.rgb,t.a*(1.-vide));if(k.y>0.){float y=fract(temps*k.y),r=y-(v.y*.5+.5);r+=step(r,0.);e+=mix(vec3(.4,1.,.55),c,.45)*(exp(-r*9.)*.20+exp(-r*70.)*.22);}" + // la ligne descend, la rémanence la suit
-  "e*=1.-.10*step(26.,px)*(.5+.5*sin(v.y*px*1.05));e+=vec3(.10)*smoothstep(.5,.0,length(v-vec2(-.42,-.50)))*step(20.,px);" +
-  "vec3 ca=mix(vec3(.030,.095,.055),c*.75+th*.12,.42);ca+=th*k.w*1.2+c*max(0.,k.x-1.)*1.7;vec3 f=mix(ca,e,verre);float l=min(k.x,1.);" +
+  "float bord=clamp(3.4/px,.05,.16),verre=smoothstep(.95-bord+aa,.95-bord-aa,d),clair=step(.5,fract(k.z*.5+.01)*2.),vide=step(1.5,k.z);vec3 e=mix(vec3(.022,.105,.052),vec3(.91,.985,.93),clair);" +
+  "e*=1.-.10*dot(v,v);e+=c*.10*(1.-clair);vec2 u=v*(1.+.05*dot(v,v))/(.95-bord)*.5+.5;vec4 t=vec4(0.);if(u.x>0.&&u.x<1.&&u.y>0.&&u.y<1.)t=textureLod(atl,(cel*48.+1.5+u*45.)/taille,max(0.,log2(45./px)));" +
+  "e=mix(e,t.rgb,t.a*(1.-vide));" +
+  "e+=vec3(.10)*smoothstep(.5,.0,length(v-vec2(-.42,-.50)))*step(20.,px);" +
+  "vec3 ca=mix(vec3(.030,.095,.055),c,.72);ca+=th*k.w*1.2+c*max(0.,k.x-1.)*1.7;vec3 f=mix(ca,e,verre);float l=min(k.x,1.);" +
   "if(niv>.004&&k.x>.9&&k.x<1.01){float b=bandes[int(clamp(sc.x*16.,0.,15.))];l=mix(.34,1.16,smoothstep(-.05,.05,b*1.08-(1.-sc.y)));}" + // en musique : seize colonnes, du grave à l'aigu
   "o=vec4(f*max(l,k.w)*corps,corps);}";
 function rgb(h) { return S.hexRgb(h).map(function (x) { return x / 255; }); }
 function envoyer() { // les tubes choisis en dernier : ils passent devant
   var dernier = new Set(choisis), z = 0; ordre = ordre0().filter(function (i) { return !dernier.has(i); }).concat(choisis);
-  ordre.forEach(function (i) { var l = L[i], o = z++ * PAS, d = i * 4; donnees.set(DE.subarray(d, d + 4), o); donnees.set(VERS.subarray(d, d + 4), o + 4); donnees.set([i, retard[i], l.ips ? Math.min(2.5, l.ips / 20) : 0, +A.tons[i] + (enVie.has(i) ? 2 : 0)], o + 8); donnees.set(rgb(l.c1), o + 12); donnees[o + 15] = VERS[d] / W; donnees[o + 16] = VERS[d + 1] / Ht; });
+  ordre.forEach(function (i) { var l = L[i], o = z++ * PAS, d = i * 4; donnees.set(DE.subarray(d, d + 4), o); donnees.set(VERS.subarray(d, d + 4), o + 4); donnees.set([i, retard[i], 0, +A.tons[i] + (enVie.has(i) ? 2 : 0)], o + 8); donnees.set(rgb(l.c1), o + 12); donnees[o + 15] = VERS[d] / W; donnees[o + 16] = VERS[d + 1] / Ht; donnees.set(MV ? [MV.debut[i], MV.nb[i], MV.s[i]] : [i, 1, 0], o + 17); });
   gl.bindBuffer(gl.ARRAY_BUFFER, tampon); gl.bufferData(gl.ARRAY_BUFFER, donnees, gl.DYNAMIC_DRAW);
 }
 function preparer() {
   gl = E.lumiere && E.lumiere.programme ? cv.getContext("webgl2", { alpha: true, antialias: false, depth: false, powerPreference: "low-power" }) : null; if (!gl) throw new Error("WebGL2 absent");
   pr = E.lumiere.programme(gl, VS, FS); tampon = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, tampon);
-  [4, 4, 4, 3, 2].reduce(function (o, n, k) { gl.enableVertexAttribArray(k); gl.vertexAttribPointer(k, n, gl.FLOAT, false, PAS * 4, o * 4); gl.vertexAttribDivisor(k, 1); return o + n; }, 0);
-  tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im); gl.generateMipmap(gl.TEXTURE_2D);
+  [4, 4, 4, 3, 2, 3].reduce(function (o, n, k) { gl.enableVertexAttribArray(k); gl.vertexAttribPointer(k, n, gl.FLOAT, false, PAS * 4, o * 4); gl.vertexAttribDivisor(k, 1); return o + n; }, 0);
+  tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex); texture();
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
   gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); api.rendu = "webgl2";
 }
@@ -97,8 +97,9 @@ function peindre(now) {
   if (!A) return; var dpr = cv.width / W, tr = Math.min(1, (now - tDebut) / DUREE), et = E.etat, ba = et && et.niveau && !reduit() ? et.bandes : null, k; api.images++;
   if (!gl) return peindre2d();
   for (k = 0; k < 16; k++) { var b = ba ? ba[k] : 0; doux[k] += (b - doux[k]) * (b > doux[k] ? 0.35 : 0.08); } // monte vite, retombe lentement : aucun clignotement
+  if (!reduit() && !(E.images && E.images.figees)) tVues += Math.min(0.1, (now - tAvant) / 1000); tAvant = now; // les lettres figées gardent leur vue
   gl.viewport(0, 0, cv.width, cv.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
-  pr.poser({ res: [W, Ht], cam: [cx, cy], zoom: [Z], tr: [tr], cols: [A.cols], sel: [sel], dpr: [dpr], taille: [im.naturalWidth, im.naturalHeight], temps: [reduit() ? 0.4 : (now - t0) / 1000], niv: [Math.max.apply(0, doux)], bandes: doux, th: rgb(getComputedStyle(H).getPropertyValue("--g1").trim() || "#39ff6a") });
+  pr.poser({ res: [W, Ht], cam: [cx, cy], zoom: [Z], tr: [tr], cols: [(MV || A).cols], tv: [tVues], sel: [sel], dpr: [dpr], taille: [(MV ? MV.im : im).width, (MV ? MV.im : im).height], niv: [Math.max.apply(0, doux)], bandes: doux, th: rgb(getComputedStyle(H).getPropertyValue("--g1").trim() || "#39ff6a") });
   gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, N);
 }
 function peindre2d() {
@@ -196,14 +197,26 @@ function charger() {
     im = new Image(); im.onload = function () {
       A = window.ATLAS; try { preparer(); } catch (e) { gl = null; api.rendu = "2d"; if (cv.getContext("webgl2")) { var c2 = cv.cloneNode(); cv.replaceWith(c2); cv = c2; } }
       taille(); placer(); DE.set(VERS); for (var k = 0; k < N; k++) DE[k * 4 + 2] = 0; changer(); api.pret = true; dire(N.toLocaleString("fr-FR") + " tubes allumés"); if (champ.value) ecrire(champ.value); if (hote.classList.contains("plein")) api.plein(true); // veille lancée avant l'allumage
-      hote.dispatchEvent(new CustomEvent("pret"));
+      hote.dispatchEvent(new CustomEvent("pret")); animerTout();
     }; im.src = ATLAS.src;
   });
 }
+function animerTout() { // toutes les vues de toutes les lettres, quand le mur arrive à l'écran ; sans ce fichier (dépôt GitHub), les vignettes fixes restent
+  if (animerTout.fait || !visible || !A || !gl || reduit()) return; animerTout.fait = true;
+  S.script(S.R + "_site/paquets/mouvement.js", function () {
+    var m = window.MOUVEMENT, s = 0; if (!m || m.nb.length !== N) return; m.debut = m.nb.map(function (n) { s += n; return s - n; });
+    fetch(m.src).then(function (r) { return r.blob(); }).then(function (b) { return createImageBitmap(b, { premultiplyAlpha: "none" }); }).then(function (b) { // décodée hors du fil principal
+      if (!gl) return; m.im = b; m.src = ""; MV = m; gl.bindTexture(gl.TEXTURE_2D, tex); texture(); envoyer(); api.anime = true; demander(); }).catch(function () {});
+  });
+}
+function texture() { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, MV ? MV.im : im); gl.generateMipmap(gl.TEXTURE_2D); }
 cv.addEventListener("webglcontextlost", function (e) { e.preventDefault(); gl = null; api.rendu = "perdu"; });
 cv.addEventListener("webglcontextrestored", function () { try { preparer(); envoyer(); demander(); } catch (e) { api.rendu = "perdu"; } });
-new ResizeObserver(taille).observe(scene); new IntersectionObserver(function (es) { visible = es[0].isIntersecting; demander(); }).observe(scene);
+new ResizeObserver(taille).observe(scene); new IntersectionObserver(function (es) { visible = es[0].isIntersecting; demander(); animerTout(); }).observe(scene);
 D.addEventListener("visibilitychange", demander); D.addEventListener("ambiance", demander); D.addEventListener("palier", taille);
-function oisif() { (window.requestIdleCallback || setTimeout)(charger, { timeout: 1500 }); }
+function oisif() { // le mur se prépare quand on s'en approche ; sinon 4 s après la page, pour que la veille soit prête
+  var fait = false, partir = function () { if (fait) return; fait = true; (window.requestIdleCallback || setTimeout)(charger, { timeout: 1500 }); };
+  new IntersectionObserver(function (es) { if (es[0].isIntersecting) partir(); }, { rootMargin: "60%" }).observe(scene); setTimeout(partir, 4000);
+}
 if (D.readyState === "complete") oisif(); else addEventListener("load", oisif);
 })();

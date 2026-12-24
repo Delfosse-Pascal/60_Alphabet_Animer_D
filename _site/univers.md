@@ -24,6 +24,7 @@ un écran radar : le balayage tourne et réveille des échos. Il reçoit les cou
 - titres : chaque lettre se décode avant d'apparaître ;
 - changement de page : l'écran se ferme en un trait à la hauteur du clic, puis se rouvre sur la page suivante ;
 - dock : un châssis de sept petits écrans ; le filament de chacun suit le niveau de la musique ;
+- enseigne de l'accueil (`vitrine.js`) : un mot en grands tubes, chacun change de chaîne à son tour ; deux rangées de tubes défilent en sens contraire ;
 - allumage : un trait s'ouvre en image, une fois par session ;
 - veille : le mur passe en plein écran et écrit l'heure avec ses tubes.
 
@@ -31,7 +32,7 @@ un écran radar : le balayage tourne et réveille des échos. Il reçoit les cou
 Son chemin reste gravé un instant, comme sur un écran lent. Une ligne balaie la carte visée, puis reste dessous, graduée d'un trait par vue. Au clic, l'image se referme en un trait et 8 à 14 segments d'afficheur s'envolent.
 
 **Modules signature**
-1. **La régie** (`regie.js`) : 1 637 tubes dans une seule scène WebGL2, cinq rangements. Un mot tapé s'écrit avec les tubes, en prenant d'abord ceux qui montrent les lettres du mot.
+1. **La régie** (`regie.js`) : 1 637 tubes dans une seule scène WebGL2, cinq rangements. Chaque lettre animée y bouge à sa vitesse, en huit vues au plus. Un mot tapé s'écrit avec les tubes, en prenant d'abord ceux qui montrent les lettres du mot.
    En musique, le mur devient un vumètre à 16 bandes. *Pourquoi* : voir toute la collection d'un coup, et s'en servir. *Réagit au contenu en temps réel.*
 2. **Le vectorscope** (`vectorscope.js`) : le contour de chaque vue devient un trait, dessiné hors du fil principal (OffscreenCanvas dans un Worker), et un son en deux voies : branché sur un oscilloscope en mode XY,
    il redessine la lettre. Export WAV et SVG. *Pourquoi* : entendre et voir la forme d'une lettre. *Emploie une capacité « futur » du radar.*

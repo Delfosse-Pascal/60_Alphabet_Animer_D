@@ -21,6 +21,7 @@ import unicodedata
 from urllib.parse import quote
 
 import numpy as np
+from PIL import Image
 
 try:
     sys.stdout.reconfigure(encoding="utf-8")
@@ -383,6 +384,36 @@ def signe_de(a, ch):
     return l[0] if l else None
 
 
+def tube(m, a):
+    """Un tube de la vitrine : décor, la même image est dans « Chercher une lettre »."""
+    return (f'<a class="vt-tube {a["fond"]}" data-voir data-i="{m["i"]}" href="pages/{a["page"]}#{m["id"]}" aria-label="{E(m["t"])}, {E(a["nom"])}" tabindex="-1" style="--c1:{m["c"][0]};--c2:{m["c"][1]}">'
+            f'<img src="{quote(m["rel"])}" alt="" width="{m["w"]}" height="{m["h"]}" decoding="async"></a>')
+
+
+def toujours_la(m):
+    """Vrai si aucune vue du GIF ne laisse le tube presque vide."""
+    with Image.open(os.path.join(RACINE, m["rel"])) as im:
+        p = []
+        for k in range(m["n"]):
+            im.seek(k)
+            p.append(sum(im.convert("RGBA").getchannel("A").histogram()[25:]))
+    return min(p) > 0.4 * max(p)
+
+
+def vitrine(alph, mot="BONSOIR"):
+    """L'enseigne géante entre deux rangées ; que des images animées, sous 25 images/s. Les rangées vont du rouge au violet."""
+    vifs = [a for a in alph if a["anim"] >= 20 and max(m["n"] * 1000 / m["ms"] for m in a["lettres"] if m["ms"]) < 25 and toujours_la(signe_de(a, "E"))]
+    print("Vitrine :", len(vifs), "alphabets")
+    teinte = lambda a: vers_hls(hx(a["c"][0]))[0]
+    abc = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+    file = sorted(((vifs[k % len(vifs)], signe_de(vifs[k % len(vifs)], abc[k * 5 % 26])) for k in range(56)), key=lambda x: teinte(x[0]))
+    file = [(a, m) for a, m in file if m and m["ms"]]
+    rang = lambda l, c: f'<div class="vt-rang{c}">' + f'<div class="vt-lot">{"".join(tube(m, a) for a, m in l)}</div>' * 2 + "</div>"
+    grands = [a for a in vifs if max(a["ordre"][0]["w"], a["ordre"][0]["h"]) >= 130]
+    lettres = "".join(f'<span class="vt-lettre">{tube(signe_de(a, c), a)}<b>{c}</b></span>' for c, a in ((c, grands[(k * 5 + 1) % len(grands)]) for k, c in enumerate(mot)))
+    return f'<div class="vitrine" aria-hidden="true">{rang(file[::2], "")}<div class="vt-mot" data-mot="{mot}" style="--n:{len(mot)}"><span class="vt-m">{lettres}</span></div>{rang(file[1::2], " retour")}</div>'
+
+
 def enseigne(texte, choisir, R, haut=""):
     """Un mot écrit avec de vraies lettres animées ; décor, le même texte est toujours écrit à côté."""
     h = ""
@@ -445,7 +476,7 @@ def page_accueil(M, alph, mus, rem):
     n, anim = len(M), sum(m["ms"] > 0 for m in M)
     abc = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
     place = [alph[k * 7 % len(alph)] for k in range(48)]
-    vitrine = [(signe_de(a, abc[k % 26]) or a["ordre"][0], a) for k, a in enumerate(place)]   # le mur s'ouvre sur un A à Z pris dans 48 alphabets
+    depart = [(signe_de(a, abc[k % 26]) or a["ordre"][0], a) for k, a in enumerate(place)]   # le mur s'ouvre sur un A à Z pris dans 48 alphabets
     touches = "".join(f'<button type="button" class="touche" data-car="{c}" aria-pressed="false"><b>{c}</b><small></small></button>' for c in abc + "0123456789")
     postes = "".join(f'<li><a class="poste" href="pages/{f}"><span class="poste-num" aria-hidden="true">{g}</span><span class="poste-nom">{E(t)}</span><span class="poste-desc">{E(x)}</span></a></li>' for f, g, t, x in (
         ("regie.html", "01", "La régie", f"Les {nombre(n, 0)} tubes sur un seul mur, en grand. Zoomez, rangez-les, ou tapez un mot : il s’affiche en lettres faites de lettres."),
@@ -454,15 +485,16 @@ def page_accueil(M, alph, mus, rem):
         ("ecoute.html", "04", "La salle d’écoute", f"{pluriel(len(mus), 'musique')}, {duree_fr(sum(m['duree'] for m in mus))} en tout. Quand l’une joue, le mur de l’accueil suit le son.")))
     corps = f"""<main id="contenu" class="accueil">
 <section class="hero" aria-labelledby="titre-site">
-  <div id="regie" data-vue="accueil" data-aide="{AIDE_MUR}"></div>
+  {vitrine(alph)}
   <div class="hero-pupitre">
     <div class="hero-titre">
       {titre_cinetique("Phosphorama")}
-      <p class="sous-titre"><strong><span data-compte="{n}">{nombre(n, 0)}</span> lettres</strong>, chacune derrière son tube. Tapez un mot : le mur l’écrit.</p>
+      <p class="sous-titre"><strong><span data-compte="{n}">{nombre(n, 0)}</span> lettres</strong>, chacune derrière son tube. Tapez un mot : elles l’écrivent.</p>
     </div>
     <div class="hero-cote">
+      <label class="vt-champ">Écrire en lettres animées <input id="vt-champ" type="text" maxlength="16" autocomplete="off" spellcheck="false" placeholder="BONSOIR"></label>
       <p class="chiffres"><b data-compte="{len(alph)}">{len(alph)}</b> alphabets, <b data-compte="{anim}">{nombre(anim, 0)}</b> images qui bougent, <b data-compte="{len(mus)}">{len(mus)}</b> musiques.</p>
-      <div class="actions"><a class="bouton bouton-plein" href="pages/regie.html">Entrer dans la régie</a><button type="button" class="bouton" data-spectacle>✺ Spectacle</button></div>
+      <div class="actions"><a class="bouton bouton-plein" href="pages/regie.html">Entrer dans la régie</a><button type="button" class="bouton" data-spectacle>✺ Spectacle</button><button type="button" class="bouton" data-figer>❚❚ Figer les lettres</button></div>
     </div>
   </div>
 </section>
@@ -471,7 +503,7 @@ def page_accueil(M, alph, mus, rem):
   <h2 id="t-presentation" class="titre-section">2084, équipe de nuit</h2>
   <div class="presentation-corps">
     <p class="intro">Il ne reste qu’une salle de contrôle à tubes cathodiques. On y garde allumées les lettres animées du vieux web : {len(alph)} alphabets, avec des chiens, des dragons, des glaces et un crâne en haut-de-forme.</p>
-    <p class="intro">Survolez un tube : la vraie image bouge dessous. Ouvrez-la : ses mesures, ses couleurs et ses voisines s’affichent, et le <strong>vectorscope</strong> en trace le contour.</p>
+    <p class="intro">Tout bouge pour de vrai : l’enseigne, les deux rangées et le grand mur. Ouvrez un tube : ses mesures, ses couleurs et ses voisines s’affichent, et le <strong>vectorscope</strong> en trace le contour.</p>
     <p class="intro">Les écrans du haut changent la police et les thèmes, et ouvrent la musique. <kbd>Ctrl</kbd> <kbd>K</kbd> cherche une lettre, un alphabet ou une commande. Sans action, le mur finit par donner l’heure.</p>
   </div>
 </section>
@@ -479,6 +511,11 @@ def page_accueil(M, alph, mus, rem):
 <section class="postes-section revele" aria-labelledby="t-postes">
   <h2 id="t-postes" class="titre-section">Les postes de travail</h2>
   <ol class="postes">{postes}</ol>
+</section>
+
+<section class="mur-total" aria-labelledby="t-total">
+  <h2 id="t-total" class="titre-section">Les {nombre(n, 0)} tubes ensemble</h2>
+  <div id="regie" data-vue="accueil" data-aide="{AIDE_MUR}"></div>
 </section>
 
 <section class="du-jour panneau revele" aria-labelledby="t-jour">
@@ -504,12 +541,12 @@ def page_accueil(M, alph, mus, rem):
     <div class="mur-champs"><div id="mur-genres" class="filtres" role="group" aria-label="Sorte de signe"></div><div id="mur-mouv" class="filtres" role="group" aria-label="Mouvement"></div><button type="button" class="mini" id="mur-tubes">▦ Montrer sur le mur de tubes</button></div>
   </div>
   <p class="mur-compte" aria-live="polite"></p>
-  <div class="mur" id="mur-grille">{"".join(carte(m, a, "") for m, a in vitrine)}</div>
+  <div class="mur" id="mur-grille">{"".join(carte(m, a, "") for m, a in depart)}</div>
   <p class="mur-plus"><button type="button" class="bouton" id="mur-plus">Afficher la suite</button></p>
 </section>
 </main>"""
     ecrire(os.path.join(RACINE, "index.html"), page(f"Phosphorama · {nombre(n, 0)} lettres, dont {nombre(anim, 0)} animées", f"{len(alph)} alphabets, {nombre(n, 0)} images dont {nombre(anim, 0)} animées : une régie cathodique où l’on lit, cherche, trace et transmet des lettres, hors ligne.",
-                                                     "", corps, ' data-page="accueil"', classe="page-accueil", modules=("regie",)))
+                                                     "", corps, ' data-page="accueil"', classe="page-accueil", modules=("vitrine", "regie")))
 
 
 def page_regie(M, alph):
@@ -519,7 +556,7 @@ def page_regie(M, alph):
 {fil(R, ("La régie", None))}
 <section class="tete-poste" aria-labelledby="titre-regie">
   {titre_cinetique("La régie", "h1", "titre-regie")}
-  <p class="intro">Les {nombre(len(M), 0)} images, un tube chacune. Sur chaque tube descend une ligne de lumière : elle suit la cadence de l’image, vingt fois ralentie. « Par ressemblance » rapproche les images de couleurs, de formes et de mouvements voisins ; c’est une approximation. Pour zoomer : les touches + et −, ou Ctrl et la molette.</p>
+  <p class="intro">Les {nombre(len(M), 0)} images, un tube chacune. Chaque lettre animée y bouge à sa propre vitesse, en huit vues au plus. « Par ressemblance » rapproche les images de couleurs, de formes et de mouvements voisins ; c’est une approximation. Pour zoomer : les touches + et −, ou Ctrl et la molette.</p>
 </section>
 <div id="regie" data-vue="salle" data-aide="{AIDE_MUR}"></div>
 <details class="carte-liste panneau"><summary>La même collection en liste, alphabet par alphabet</summary><ul>{liste}</ul></details>
@@ -783,7 +820,6 @@ def apercu():
         subprocess.run(["node", pilote, png, "apercu"], check=True, capture_output=True, timeout=120)
     except (OSError, subprocess.SubprocessError) as e:
         return print(f"Aperçu non refait ({type(e).__name__}) : apercu.jpg précédent gardé")
-    from PIL import Image
     im = Image.open(png).convert("RGB")
     im.thumbnail((640, 640))
     im.save(os.path.join(SITE, "apercu.jpg"), quality=86)

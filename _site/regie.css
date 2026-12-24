@@ -1,5 +1,5 @@
 /* Phosphorama — la régie : le mur reste nuit en jour comme en nuit ; ses commandes suivent le thème */
-#regie { --rg-h: clamp(300px, calc(100vh - 520px), 660px); display: block; background: var(--fond); color: var(--texte); }
+#regie { --rg-h: clamp(420px, 74vh, 940px); display: block; background: var(--fond); color: var(--texte); }
 #regie[data-vue="salle"] { --rg-h: clamp(380px, calc(100vh - 230px), 1000px); }
 @media (scripting: enabled) { #regie:empty { min-height: calc(var(--rg-h) + 112px); } } /* sa place est gardée : rien ne saute à l'arrivée du mur */
 .rg-scene { position: relative; height: var(--rg-h); overflow: clip; color: #e6ffec; background: #020a04; border-block: 2px solid #4c9c63; touch-action: pan-y; user-select: none; }

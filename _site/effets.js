@@ -117,7 +117,7 @@ function construireCartes() {
 }
 
 /* Figer les lettres : un GIF ne sait pas s'arrêter seul (WCAG 2.2.2) ; sa première vue est copiée sur une toile posée à sa place */
-var images = E.images = { figees: S.REDUIT, basculer: function () { images.figees = !images.figees; S.ecrire("images", images.figees ? "figees" : "vives"); figer(); S.toast(images.figees ? "Lettres figées" : "Lettres animées"); } }, veilleur = null;
+var images = E.images = { figees: S.REDUIT, basculer: function () { images.figees = !images.figees; S.ecrire("images", images.figees ? "figees" : "vives"); figer(); S.toast(images.figees ? "Lettres figées" : "Lettres animées"); } }, veilleur = null; images.copier = copie;
 function copie(im) {
   if (!im.complete || !im.naturalWidth || !im.parentNode) return; var c = im._fige, m = FIGES[im.src.split("/image/").pop()], f;
   if (!c) { c = im._fige = D.createElement("canvas"); c.setAttribute("aria-hidden", "true"); im.insertAdjacentElement("afterend", c); }
@@ -126,12 +126,12 @@ function copie(im) {
   if (!m) return poser(im); f = new Image(); f.onload = function () { poser(f); }; f.onerror = function () { poser(im); }; f.src = S.R + "_site/fixes/" + (m - 1) + ".png"; // leur première vue est vide, coupée ou sans lettre
 }
 var FIGES = {}; (window.FIGES || []).forEach(function (i) { var l = S.lettre(i); if (l) FIGES[S.src(l).split("/image/").pop()] = i + 1; });
-var ANIMEES = [".piece-fig", ".canal-fig", ".enseigne", ".vi-scene", ".vi-vignette", ".cs-image", ".sp-scene", ".bd-lettre", ".rg-vif", ".ruban-loupe", ".etq-image"].map(function (x) { return x + " img"; }).join();
+var ANIMEES = [".piece-fig", ".canal-fig", ".enseigne", ".vi-scene", ".vi-vignette", ".cs-image", ".sp-scene", ".bd-lettre", ".rg-vif", ".ruban-loupe", ".etq-image", ".vt-tube"].map(function (x) { return x + " img"; }).join();
 function figer() {
   H.classList.toggle("images-figees", images.figees);
   D.querySelectorAll("[data-figer]").forEach(function (b) { b.textContent = images.figees ? "▶ Animer les lettres" : "❚❚ Figer les lettres"; });
   D.dispatchEvent(new CustomEvent("figer")); if (!images.figees) return; // les modules suivent
-  D.querySelectorAll(ANIMEES).forEach(copie);
+  var l = [].slice.call(D.querySelectorAll(ANIMEES)); (function lot() { l.splice(0, 24).forEach(copie); if (l.length && images.figees) requestAnimationFrame(lot); })(); // par lots : le bouton répond tout de suite
   if (!veilleur) { veilleur = true; D.addEventListener("load", function (e) { if (images.figees && e.target.matches && e.target.matches(ANIMEES)) copie(e.target); }, true); } // images chargées plus tard, au défilement
 }
 function construireFiger() {

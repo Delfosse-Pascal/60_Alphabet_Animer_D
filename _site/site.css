@@ -36,7 +36,7 @@ html[data-mode="jour"] { color-scheme: light; --ombre: 0 22px 44px -28px rgba(10
 .soir, .dock { --fond: #020a04; --fond-carte: #07170c; --texte: #e6ffec; --accent1: #39ff6a; --accent2: #b6ffc9; --bordure: #4c9c63; color: #e6ffec; color-scheme: dark; }
 /* La toile posée derrière une image : claire ou sombre, selon ses couleurs */
 .img-clair { --toile: #e8fbee; } .img-sombre { --toile: #07170c; }
-:root { --page: var(--fond); } /* le fond de la page, vu depuis la barre qui garde sa palette du soir */
+:root { --page: var(--fond); --colonne: clamp(1240px, 70vw, 1800px); } /* le fond de la page, vu depuis la barre qui garde sa palette du soir */
 :root, .soir, .dock { /* mélanges recalculés là où la palette change */
   --verre: color-mix(in srgb, var(--fond-carte) 88%, transparent);
   --voile: color-mix(in srgb, var(--fond) 86%, transparent);
@@ -64,7 +64,7 @@ html body button:disabled { cursor: not-allowed; border-style: dashed !important
 .saut { position: absolute; left: 12px; top: -60px; z-index: 99999; background: var(--accent1); color: var(--fond) !important; padding: .6rem 1rem; font: 700 .95rem var(--ui); text-decoration: none; transition: top .2s; }
 .saut:focus { top: calc(var(--barre) + 6px); }
 .visuellement-cache { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-main { position: relative; z-index: 1; display: block; max-width: 1260px; margin: 0 auto; padding: 0 20px; }
+main { position: relative; z-index: 1; display: block; max-width: calc(var(--colonne) + 20px); margin: 0 auto; padding: 0 20px; }
 main :is(p, h1, h2, h3, li) { overflow-wrap: anywhere; }
 h1, h2, .dlg-titre { text-wrap: balance; }
 section { position: relative; margin: 0 0 3.6rem; }
@@ -244,10 +244,10 @@ html.cap-verre-liquide .panneau { backdrop-filter: url(#verre) blur(10px) satura
 
 /* 6. Accueil : le mur de tubes d'un bord à l'autre, puis le pupitre */
 main.accueil { max-width: none; padding: 0; }
-main.accueil > section:not(.hero) { width: calc(100% - 40px); max-width: 1240px; margin-inline: auto; }
+main.accueil > section:not(.hero) { width: calc(100% - 40px); max-width: var(--colonne); margin-inline: auto; }
 .hero { width: 100%; margin: .8rem 0 4rem; }
-.hero-pupitre { display: grid; grid-template-columns: auto minmax(18rem, 1fr); align-items: end; gap: .8rem 3rem; max-width: 1400px; margin: 0 auto; padding: 1.2rem 20px 0; color: var(--texte); }
-html body .hero .titre-cinetique { font-size: clamp(3rem, 8.4vw, 8rem); line-height: .9; margin: 0; white-space: nowrap; letter-spacing: -.03em; }
+.hero-pupitre { display: grid; grid-template-columns: auto minmax(18rem, 1fr); align-items: end; gap: .8rem 3rem; max-width: max(1400px, var(--colonne) + 40px); margin: 0 auto; padding: 1.2rem 20px 0; color: var(--texte); }
+html body .hero .titre-cinetique { font-size: clamp(3rem, 8.4vw, max(8rem, 6vw)); line-height: .9; margin: 0; white-space: nowrap; letter-spacing: -.03em; }
 .sous-titre { max-width: 56ch; margin: .5rem 0 0; font-size: 1.06rem; line-height: 1.45; color: var(--texte); } .sous-titre strong { color: var(--accent1); }
 .hero-cote { padding-bottom: .2rem; } .chiffres { margin: 0 0 .8rem; font: 600 1rem/1.5 var(--ui); color: var(--texte); } .chiffres b { font: 700 1.12em var(--ui); font-variant-numeric: tabular-nums; color: var(--texte); }
 .presentation-corps { columns: 3 19rem; column-gap: 2.6rem; } .presentation-corps .intro { margin: 0 0 1rem; break-inside: avoid; }
@@ -286,7 +286,7 @@ html.lumiere-aurore .tete-scene { background: repeating-radial-gradient(circle a
 
 /* Les postes en page entière */
 .tete-poste { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: end; gap: .4rem 3rem; margin-bottom: 1.6rem; } .tete-poste .titre-cinetique { margin: 0; } .tete-poste .intro { margin: 0; }
-main.salle-regie { max-width: none; } main.salle-regie > :not(#regie) { max-width: 1240px; margin-inline: auto; } main.salle-regie > #regie { margin: 0 -20px 1.8rem; }
+main.salle-regie { max-width: none; } main.salle-regie > :not(#regie) { max-width: var(--colonne); margin-inline: auto; } main.salle-regie > #regie { margin: 0 -20px 1.8rem; }
 .carte-liste ul { columns: 14rem; margin: 1rem 0 0; padding: 0; list-style: none; } .carte-liste a { display: block; padding: .3rem 0; font: 600 .95rem/1.4 var(--ui); }
 
 /* 7. Platine (lecteur en fenêtre) : un œil magique */

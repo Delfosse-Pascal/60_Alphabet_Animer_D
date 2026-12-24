@@ -69,7 +69,7 @@ html body .spectacle :focus-visible { outline-color: #e6ffec !important; box-sha
 #allumage p { position: absolute; left: 50%; top: calc(50% + 26px); translate: -50%; margin: 0; padding: 2px 8px; white-space: nowrap; font: 700 1.2rem var(--mono); color: #e6ffec; background: #020a04; animation: al-texte 1.16s steps(1) both; } @keyframes al-texte { 66% { visibility: hidden; } to { visibility: hidden; } }
 
 /* 6. Veille : tout s'efface, le mur donne l'heure */
-html.veille :is(.dock, nav, header.ancre-menu, .ruban, .hero-pupitre, main > :not(.hero)) { opacity: 0; transition: opacity 1.2s; } html.veille #calque-curseur { display: none; } html.veille { overflow: hidden; }
+html.veille :is(.dock, nav, header.ancre-menu, .ruban, main > :not(.mur-total), .mur-total .titre-section) { opacity: 0; transition: opacity 1.2s; } html.veille #calque-curseur { display: none; } html.veille { overflow: hidden; }
 
 /* 7. Petits écrans */
 @media (max-width: 900px) { .touches { grid-template-columns: repeat(12, minmax(0, 1fr)); } .sp-legende { max-width: calc(100vw - 48px); } .sp-commandes { left: 24px; right: 24px; bottom: auto; top: 24px; } }

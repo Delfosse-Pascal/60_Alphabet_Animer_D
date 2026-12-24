@@ -1,0 +1,24 @@
+/* Phosphorama — la vitrine de l'accueil : une enseigne géante en vraies lettres animées, entre deux rangées de tubes qui défilent. La vitrine reste nuit en jour comme en nuit. */
+.vitrine { --t: clamp(72px, 5.4vw, 150px); position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(.9rem, 1.6vw, 1.9rem); padding: clamp(1rem, 1.5vw, 1.7rem) 0; overflow: clip; color: #e6ffec; background: radial-gradient(70% 95% at 50% 50%, #0b3a1c, #041108 62%, #020a04) #020a04; border-block: 2px solid #4c9c63; }
+.vt-rang { display: flex; width: max-content; animation: vt-glisse 150s linear infinite; } .vt-rang.retour { animation-direction: reverse; } .vt-lot { display: flex; }
+@keyframes vt-glisse { to { transform: translateX(-50%); } }
+.vitrine:hover .vt-rang { animation-play-state: paused; }
+html body .vt-tube { position: relative; flex: none; display: grid; grid-template: 100% / 100%; place-items: center; width: var(--t); height: var(--t); margin-right: calc(var(--t) * .13); border: calc(var(--t) * .065) solid transparent; border-radius: 23% / 21%; color: #020a04; overflow: clip; text-decoration: none;
+  background: linear-gradient(var(--toile), var(--toile)) padding-box, linear-gradient(160deg, var(--c1) 25%, var(--c2) 80%) border-box; box-shadow: 0 0 0 2px #020a04, 0 0 calc(var(--t) * .2) color-mix(in srgb, var(--c1) 45%, transparent); transition: scale .25s var(--ressort); }
+.vt-tube:hover { scale: 1.1; z-index: 2; }
+.vt-tube :is(img, .fige) { width: 82%; height: 82%; object-fit: contain; }
+.vt-tube::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(60% 34% at 30% 12%, rgba(255, 255, 255, .42), transparent 70%), radial-gradient(circle at 50% 50%, transparent 70%, rgba(2, 10, 4, .22)); } /* le verre : un reflet, des bords qui tombent */
+.vt-mot { --t: min(250px, 27vh, calc((100vw - 60px) / var(--n, 7) / 1.13)); display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem calc(var(--t) * .42); min-height: calc(min(250px, 27vh, (100vw - 60px) / 7.91) + 2.5rem); padding: 0 20px; }
+.vt-m { display: flex; } .vt-lettre { display: grid; justify-items: center; gap: .3rem; }
+html body .vt-lettre .vt-tube { margin: 0 calc(var(--t) * .065); }
+.vt-lettre b { font: 700 clamp(1.1rem, 1.5vw, 1.8rem)/1.2 var(--mono); color: #8dffab; text-shadow: 0 0 10px rgba(57, 255, 106, .7); }
+.vt-tube.zappe :is(img, .fige) { animation: vt-zappe .42s var(--doux); }
+@keyframes vt-zappe { from { transform: scale(1.5, .02); filter: brightness(2.2); } 45% { transform: scale(1.06, .06); } to { transform: none; } }
+.vt-champ { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .8rem; margin: 0 0 1rem; font: 600 1rem var(--ui); color: var(--texte); }
+html body .vt-champ input { width: min(22rem, 100%); margin: 0 !important; padding: .55rem .9rem; font: 700 1.2rem var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--texte) !important; background: var(--fond-carte) !important; border: 2px solid var(--accent1); border-radius: 10px; }
+main.accueil > section.mur-total { width: 100%; max-width: none; margin: 0 0 4rem; } .mur-total .titre-section { width: calc(100% - 40px); max-width: var(--colonne); margin-inline: auto; }
+html.images-figees .vt-rang, html.effets-reduits .vt-rang, html.veille .vt-rang { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) { .vt-rang { animation: none; } .vt-tube.zappe :is(img, .fige) { animation: none; } }
+@media (max-width: 700px) { .vt-mot { --t: min(120px, calc((100vw - 30px) / min(var(--n, 7), 4) / 1.13)); min-height: calc(((100vw - 30px) / 4.52 + 2.6rem) * 2); padding: 0 10px; } .vt-m { flex-wrap: wrap; justify-content: center; } .mur-total .titre-section { margin-inline: 12px; } }
+@media (forced-colors: active) { html body .vt-tube { border: 1px solid CanvasText; } }
+@media print { .vitrine { display: none; } }
